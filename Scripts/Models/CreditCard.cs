@@ -6,7 +6,7 @@ public class CreditCard
     private decimal _debt;
 
     public string Name { get; set; } = "Credit";
-    public Guid? AccountId { get; set; }
+    public Guid AccountId { get; set; }
     public decimal CreditLimit 
     {
         get => _creditLimit;
