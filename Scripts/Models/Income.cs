@@ -1,7 +1,6 @@
-﻿
-using BudgetPlanner.Models.Enums;
+﻿using BudgetPlanner.Scripts.Enums;
 
-namespace BudgetPlanner.Models;
+namespace BudgetPlanner.Scripts.Models;
 
 public class Income
 {

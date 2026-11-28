@@ -1,8 +1,8 @@
 ﻿// FinancialAccount — модель отдельного источника собственных денежных средств пользователя, содержащая исходный остаток и тип хранения средств.
 
-using BudgetPlanner.Models.Enums;
+using BudgetPlanner.Scripts.Enums;
 
-namespace BudgetPlanner.Models;
+namespace BudgetPlanner.Scripts.Models;
 
 public class FinancialAccount
 {

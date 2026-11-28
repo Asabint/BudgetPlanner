@@ -1,4 +1,4 @@
-﻿namespace BudgetPlanner.Models.Enums;
+﻿namespace BudgetPlanner.Scripts.Enums;
 
 public enum FinancialFrequency
 {

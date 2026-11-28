@@ -1,4 +1,4 @@
-namespace BudgetPlanner.Models;
+namespace BudgetPlanner.Scripts.Models;
 
 public class Funds
 {

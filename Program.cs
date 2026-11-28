@@ -1,5 +1,6 @@
-﻿using BudgetPlanner.Models;
-using BudgetPlanner.Models.Enums;
+﻿using BudgetPlanner.Scripts.Enums;
+using BudgetPlanner.Scripts.Models;
+
 
 /*
 
@@ -150,7 +151,7 @@ TestInvalidValue("Card G - acc2", () =>
 
 var internetPayout = new Expense(
     1000,
-    FinancialFrequency.BiWeekly,
+    FinancialFrequency.Once,
     new DateOnly(2026, 12, 15),
     new DateOnly(2027, 11, 15)
     );
