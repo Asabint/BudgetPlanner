@@ -9,7 +9,7 @@ public class FinancialAccount
     private decimal _balance;
 
     public Guid Id { get; set; } = Guid.NewGuid();
-    public string Name { get; set; } = "Unnamed";
+    public string Name { get; set; } = string.Empty;
     public FinancialAccountType Type { get; set; }
     public decimal Balance
     {

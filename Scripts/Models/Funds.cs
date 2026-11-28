@@ -1,3 +1,5 @@
+using BudgetPlanner.Scripts.Enums;
+
 namespace BudgetPlanner.Scripts.Models;
 
 public class Funds
@@ -46,5 +48,23 @@ public class Funds
         card.Name = cardName;
         card.AccountId = account.Id;
         CreditCards.Add(card);
+    }
+
+    public void AddAccount(string accountName, FinancialAccountType type, decimal balance)
+    {
+
+        if (!Enum.IsDefined(typeof(FinancialAccountType), type))
+        {
+            throw new ArgumentOutOfRangeException(nameof(FinancialAccountType));
+        }
+
+        var account = new FinancialAccount
+        {
+            Name = accountName,
+            Type = type,
+            Balance = balance,
+        };
+
+        Accounts.Add(account);
     }
 }
