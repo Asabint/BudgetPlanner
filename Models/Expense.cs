@@ -34,7 +34,7 @@ public class Expense
         }
     }
 
-    public DateTime StartDate
+    public DateOnly StartDate
     {
         get;
         set
@@ -43,15 +43,15 @@ public class Expense
             {
                 throw new ArgumentOutOfRangeException(nameof(StartDate));
             }
-            if (EndDate.HasValue && value.Date > EndDate.Value.Date)
+            if (EndDate.HasValue && value > EndDate.Value)
             {
                 throw new ArgumentOutOfRangeException(nameof(StartDate));
             }
-            field = value.Date;
+            field = value;
         }
     }
 
-    public DateTime? EndDate
+    public DateOnly? EndDate
     {
         get;
         set
@@ -61,26 +61,26 @@ public class Expense
                 field = null;
                 return;
             }
-            if (value.HasValue && value.Value.Date < StartDate.Date)
+            if (value.HasValue && value.Value < StartDate)
             {
                 throw new ArgumentOutOfRangeException(nameof(EndDate));
             }
-            field = value?.Date;
+            field = value;
         }
     }
 
     public bool IsMandatory { get; set; }
 
-    public FinancialAccount? Accaunt {  get; set; }
+    public FinancialAccount? Account {  get; set; }
 
     public Expense(
         decimal amount,
         FinancialFrequency frequency,
-        DateTime startDate,
-        DateTime? endDate = null,
+        DateOnly startDate,
+        DateOnly? endDate = null,
         bool isMandatory = false,
         string name = "",
-        FinancialAccount? accaunt = null)
+        FinancialAccount? account = null)
     {
         Name = name;
         Amount = amount;
@@ -88,6 +88,6 @@ public class Expense
         StartDate = startDate;
         EndDate = endDate;
         IsMandatory = isMandatory;
-        Accaunt = accaunt;
+        Account = account;
     }
 }

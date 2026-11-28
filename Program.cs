@@ -147,3 +147,47 @@ TestInvalidValue("Card G - acc2", () =>
     funds.AddDebitCard("G", acc2);
     Console.WriteLine("Add card G");
 });
+
+var internetPayout = new Expense(
+    1000,
+    FinancialFrequency.BiWeekly,
+    new DateOnly(2026, 12, 15),
+    new DateOnly(2027, 11, 15)
+    );
+
+Console.WriteLine($"Name: {internetPayout.Name}, account: {internetPayout.Account}, " +
+    $"frequency: {internetPayout.Frequency}, " +
+    $"amount: {internetPayout.Amount}, start: {internetPayout.StartDate}," +
+    $" isMandatory: {internetPayout.IsMandatory}, end: {internetPayout.EndDate}");
+
+Console.ReadKey();
+
+internetPayout.Frequency = FinancialFrequency.Once;
+Console.WriteLine($"Name: {internetPayout.Name}, account: {internetPayout.Account}, " +
+    $"frequency: {internetPayout.Frequency}, " +
+    $"amount: {internetPayout.Amount}, start: {internetPayout.StartDate}," +
+    $" isMandatory: {internetPayout.IsMandatory}, end: {internetPayout.EndDate}");
+
+Console.ReadKey();
+
+internetPayout.Frequency = FinancialFrequency.Monthly;
+Console.WriteLine($"Name: {internetPayout.Name}, account: {internetPayout.Account}, " +
+    $"frequency: {internetPayout.Frequency}, " +
+    $"amount: {internetPayout.Amount}, start: {internetPayout.StartDate}," +
+    $" isMandatory: {internetPayout.IsMandatory}, end: {internetPayout.EndDate}");
+
+Console.ReadKey();
+
+internetPayout.EndDate = new DateOnly(2027, 11, 15);
+Console.WriteLine($"Name: {internetPayout.Name}, account: {internetPayout.Account}, " +
+    $"frequency: {internetPayout.Frequency}, " +
+    $"amount: {internetPayout.Amount}, start: {internetPayout.StartDate}," +
+    $" isMandatory: {internetPayout.IsMandatory}, end: {internetPayout.EndDate}");
+
+Console.ReadKey();
+
+internetPayout.StartDate = new DateOnly(2028, 12, 15);
+Console.WriteLine($"Name: {internetPayout.Name}, account: {internetPayout.Account}, " +
+    $"frequency: {internetPayout.Frequency}, " +
+    $"amount: {internetPayout.Amount}, start: {internetPayout.StartDate}," +
+    $" isMandatory: {internetPayout.IsMandatory}, end: {internetPayout.EndDate}");
