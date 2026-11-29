@@ -72,8 +72,8 @@ public class Income
         decimal amount,
         FinancialFrequency frequency,
         DateOnly startDate,
+        FinancialAccount account,
         DateOnly? endDate = null,
-        FinancialAccount? account = null,
         string name = "")
     {
         Name = name;
