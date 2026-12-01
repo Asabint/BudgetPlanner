@@ -4,6 +4,8 @@ namespace BudgetPlanner.Scripts.Models;
 
 public class Transaction
 {
+    public Guid Id { get; private set; } = Guid.NewGuid();
+
     public DateOnly Date
     {
         get;

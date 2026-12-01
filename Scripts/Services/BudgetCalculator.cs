@@ -1,5 +1,6 @@
 ﻿// BudgetCalculator обрабатывает транзакции и распределяет платежи.
 
+using BudgetPlanner.Scripts.Enums;
 using BudgetPlanner.Scripts.Models;
 
 namespace BudgetPlanner.Scripts.Services;
@@ -10,7 +11,36 @@ public class BudgetCalculator
         BudgetScenario scenario,
         List<Transaction> transactions)
     {
-        throw new NotImplementedException();
+        Dictionary<Guid, decimal> balances = InitializeBalances(scenario);
+        List<PaymentAllocation> allocations = InitializeAllocations();
+        List<Deficit> deficits = new();
+
+        foreach (var transaction in transactions)
+        {
+            if (transaction.Type == TransactionType.Income)
+            {
+                ProcessIncome(transaction, balances);
+            }
+            else if (transaction.Type == TransactionType.Expense)
+            {
+                decimal deficit = ProcessExpense(transaction, balances, allocations);
+                if (deficit > 0)
+                {
+                    deficits.Add(new Deficit(transaction.Id, deficit, transaction.Date, transaction.Name));
+                }
+            }
+            else
+            {
+                throw new ArgumentOutOfRangeException(nameof(transaction.Type));
+            }
+        }
+        
+        return new CalculationResult(allocations, balances, deficits);
+    }
+
+    private List<PaymentAllocation> InitializeAllocations()
+    {
+        return new List<PaymentAllocation>();
     }
 
     private Dictionary<Guid, decimal> InitializeBalances(BudgetScenario scenario)
@@ -25,7 +55,7 @@ public class BudgetCalculator
         balances[transaction.Account.Id] += transaction.Amount;
     }
 
-    private decimal ProcessExpense(Transaction transaction, Dictionary<Guid, decimal> balances, BudgetScenario scenario)
+    private decimal ProcessExpense(Transaction transaction, Dictionary<Guid, decimal> balances, List<PaymentAllocation> allocations)
     {
         decimal remainingAmount = transaction.Amount;
 
@@ -37,17 +67,28 @@ public class BudgetCalculator
         foreach (var key in keySorted)
         {
             if (remainingAmount <= 0) break;
+            
+            decimal allocatedAmount = 0;
+            
             if (balances[key.Key] >= remainingAmount)
             {
-                balances[key.Key] -= remainingAmount;
-                remainingAmount = 0;
+                allocatedAmount = remainingAmount;
             }
 
             else
             {
-                remainingAmount -= balances[key.Key];
-                balances[key.Key] = 0;
+                allocatedAmount = balances[key.Key];
+                
             }
+
+            if (allocatedAmount == 0) continue;
+
+            balances[key.Key] -= allocatedAmount;
+            remainingAmount -= allocatedAmount;
+            allocations.Add(new PaymentAllocation(
+                    key.Key,
+                    transaction.Id,
+                    allocatedAmount));
         }
         return remainingAmount;
         
