@@ -7,7 +7,7 @@ namespace BudgetPlanner.Tests;
 public class BudgetCalculatorTests
 {
     [Fact]
-    public void Calculate_NoTransactions_ReturnStartBalance ()
+    public void Calculate_NoTransactions_ReturnStartBalance()
     {
         decimal startBalance1 = 100m;
         decimal startBalance2 = 200m;
@@ -468,5 +468,251 @@ public class BudgetCalculatorTests
         Assert.Equal(0, result.FinalBalances[acc1.Id]);
         Assert.Equal(0, result.FinalBalances[acc2.Id]);
         Assert.Equal(0, result.FinalBalances[acc3.Id]);
+    }
+
+    [Fact]
+    public void Calculate_ExpenseAndIncomeOnSameDate_ExpenseProcessedFirst()
+    {
+        decimal startBalance1 = 10000m;
+
+        decimal spent = 5000m;
+        decimal income = 3000m;
+
+        DateOnly date = new DateOnly(2026, 12, 15);
+
+        var funds = new Funds();
+
+        var acc1 = funds.AddAccount(
+            "Bank1",
+            FinancialAccountType.Bank,
+            startBalance1);
+
+        var startDate = new DateOnly(2026, 12, 12);
+        var endDate = new DateOnly(2027, 12, 12);
+
+        var expenses = new List<Expense>()
+        {
+            new Expense(
+                amount: spent,
+                frequency: FinancialFrequency.Once,
+                date,
+                account: acc1),
+        };
+
+        var incomes = new List<Income>()
+        {
+            new Income(
+                amount: income,
+                frequency: FinancialFrequency.Once,
+                date,
+                account: acc1),
+        };
+
+        var scenario = new BudgetScenario(
+            funds,
+            incomes,
+            expenses,
+            acc1,
+            startDate,
+            endDate);
+
+        var calculator = new BudgetCalculator();
+
+        var transactions = new TransactionGenerator().Generate(scenario);
+
+        var result = calculator.Calculate(scenario, transactions);
+
+        Assert.Equal(TransactionType.Expense, transactions[0].Type);
+        Assert.Equal(TransactionType.Income, transactions[1].Type);
+        Assert.Equal(5000, result.Allocations[0].Amount);
+        Assert.Equal(acc1.Id, result.Allocations[0].AccountId);
+        Assert.Equal(8000, result.FinalBalances[acc1.Id]);
+        Assert.Empty(result.Deficits);
+        Assert.Equal(2, transactions.Count);
+    }
+
+    [Fact]
+    public void Calculate_WeeklyIncomeAndExpense_ReturnCorrectBalance()
+    {
+        decimal startBalance1 = 0m;
+
+        decimal income = 2000m;
+        decimal spent = 500;
+
+        DateOnly date1 = new DateOnly(2026, 12, 15);
+        DateOnly date2 = new DateOnly(2026, 12, 16);
+
+        var funds = new Funds();
+
+        var acc1 = funds.AddAccount(
+            "Bank1",
+            FinancialAccountType.Bank,
+            startBalance1);
+
+        var startDate = new DateOnly(2026, 12, 1);
+        var endDate = new DateOnly(2026, 12, 31);
+
+        var expenses = new List<Expense>()
+    {
+        new Expense(
+            amount: spent,
+            frequency: FinancialFrequency.Weekly,
+            date2,
+            account: acc1),
+    };
+
+        var incomes = new List<Income>()
+    {
+        new Income(
+            amount: income,
+            frequency: FinancialFrequency.Weekly,
+            date1,
+            account: acc1),
+    };
+
+        var scenario = new BudgetScenario(
+            funds,
+            incomes,
+            expenses,
+            acc1,
+            startDate,
+            endDate);
+
+        var calculator = new BudgetCalculator();
+
+        var transactions = new TransactionGenerator().Generate(scenario);
+
+        var result = calculator.Calculate(scenario, transactions);
+
+        Assert.Equal(4500, result.FinalBalances[acc1.Id]);
+        Assert.Equal(6, transactions.Count);
+        Assert.Equal(3, result.Allocations.Count);
+        Assert.Empty(result.Deficits);
+    }
+
+    [Fact]
+    public void Calculate_GenerateAndCalculateExpenses_PreserveIsMandatoryStatus()
+    {
+        decimal startBalance1 = 5000m;
+
+        decimal spent1 = 1000;
+        decimal spent2 = 2000;
+
+        DateOnly date1 = new DateOnly(2026, 12, 15);
+        DateOnly date2 = new DateOnly(2026, 12, 16);
+
+        var funds = new Funds();
+
+        var acc1 = funds.AddAccount(
+            "Bank1",
+            FinancialAccountType.Bank,
+            startBalance1);
+
+        var startDate = new DateOnly(2026, 12, 1);
+        var endDate = new DateOnly(2026, 12, 31);
+
+        var expenses = new List<Expense>()
+    {
+        new Expense(
+            name: "mandatory",
+            amount: spent1,
+            frequency: FinancialFrequency.Once,
+            startDate: date1,
+            account: acc1,
+            isMandatory: true
+            ),
+        new Expense(
+            name: "not mandatory",
+            amount: spent2,
+            frequency: FinancialFrequency.Once,
+            startDate: date2,
+            account: acc1),
+    };
+
+        var incomes = new List<Income>()
+    {
+        
+    };
+
+        var scenario = new BudgetScenario(
+            funds,
+            incomes,
+            expenses,
+            acc1,
+            startDate,
+            endDate);
+
+        var calculator = new BudgetCalculator();
+
+        var transactions = new TransactionGenerator().Generate(scenario);
+
+        var result = calculator.Calculate(scenario, transactions);
+
+        Assert.Equal(2000, result.FinalBalances[acc1.Id]);
+        Assert.Equal(1, transactions.Count(t => t.IsMandatory == true));
+        Assert.Equal(1, transactions.Count(t => t.IsMandatory == false));
+        Assert.Equal(2, result.Allocations.Count);
+        Assert.Empty(result.Deficits);
+        Assert.True(transactions.Single(t => t.Name == expenses[0].Name).IsMandatory);
+        Assert.False(transactions.Single(t => t.Name == expenses[1].Name).IsMandatory);
+    }
+
+    [Fact]
+    public void Calculate_IncomeAfterExpense_PreservesPreviousDeficit()
+    {
+        decimal startBalance1 = 500m;
+
+        decimal spent = 1500m;
+        decimal income = 1000m;
+
+        DateOnly date1 = new DateOnly(2026, 12, 15);
+        DateOnly date2 = new DateOnly(2026, 12, 16);
+
+        var funds = new Funds();
+
+        var acc1 = funds.AddAccount(
+            "Bank1",
+            FinancialAccountType.Bank,
+            startBalance1);
+
+        var startDate = new DateOnly(2026, 12, 1);
+        var endDate = new DateOnly(2026, 12, 31);
+
+        var expenses = new List<Expense>()
+    {
+        new Expense(
+            amount: spent,
+            frequency: FinancialFrequency.Once,
+            startDate: date1,
+            account: acc1
+            ),
+    };
+
+        var incomes = new List<Income>()
+        {
+            new Income(
+            amount: income,
+            frequency: FinancialFrequency.Once,
+            startDate: date2,
+            account: acc1),
+        };
+
+        var scenario = new BudgetScenario(
+            funds,
+            incomes,
+            expenses,
+            acc1,
+            startDate,
+            endDate);
+
+        var calculator = new BudgetCalculator();
+
+        var transactions = new TransactionGenerator().Generate(scenario);
+
+        var result = calculator.Calculate(scenario, transactions);
+
+        Assert.Equal(1000, result.FinalBalances[acc1.Id]);
+        Assert.Single(result.Deficits);
+        Assert.Equal(1000m, result.Deficits[0].Amount);
     }
 }
